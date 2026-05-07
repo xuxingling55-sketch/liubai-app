@@ -297,8 +297,23 @@ app.get("*", (req, res) => {
   }
 });
 
+// Health check
+app.get("/health", (req, res) => res.json({ status: "ok", time: new Date().toISOString() }));
+
 // ============ Start ============
-initDb().then(() => {
-  setupTables();
-  app.listen(PORT, () => console.log(`留白已启动 → http://localhost:${PORT}`));
-});
+initDb()
+  .then(() => {
+    setupTables();
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`留白已启动 → http://0.0.0.0:${PORT}`);
+      console.log(`Health check → http://0.0.0.0:${PORT}/health`);
+    });
+  })
+  .catch((err) => {
+    console.error("数据库初始化失败:", err.message);
+    console.error(err.stack);
+    // Start anyway so Railway logs are accessible
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`服务已启动但数据库异常 → http://0.0.0.0:${PORT}`);
+    });
+  });
