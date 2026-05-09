@@ -291,14 +291,14 @@ app.get("/api/users/:id/posts", (req, res) => {
   res.json({ user, posts });
 });
 
+// Health check
+app.get("/health", (req, res) => res.json({ status: "ok", time: new Date().toISOString() }));
+
 app.get("*", (req, res) => {
   if (!req.path.startsWith("/api") && !req.path.startsWith("/uploads")) {
     res.sendFile(path.join(__dirname, "public", "index.html"));
   }
 });
-
-// Health check
-app.get("/health", (req, res) => res.json({ status: "ok", time: new Date().toISOString() }));
 
 // ============ Start ============
 initDb()
